@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GreenCare</string>
+    <string name="channel_reminders_name">Rappels d\'entretien</string>
+    <string name="channel_reminders_desc">Notifications et alertes vibratoires pour l\'arrosage et la fertilisation des plantes</string>
+    <string name="channel_transfer_name">Analyse photo botanique</string>
+    <string name="channel_transfer_desc">Progression de l\'identification botanique par photographie</string>
+    <string name="dashboard_overdue">En retard</string>
+</resources>

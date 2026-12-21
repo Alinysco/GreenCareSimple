@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="greencare_primary">#1B4D2E</color>
+    <color name="greencare_on_primary">#FFFFFF</color>
+    <color name="greencare_primary_container">#C7DCBA</color>
+    <color name="greencare_secondary">#143C23</color>
+    <color name="greencare_cream_bg">#F7F6F0</color>
+    <color name="greencare_sage_card">#DCE6D2</color>
+    <color name="greencare_ink">#162419</color>
+    <color name="greencare_card_stroke">#BFC8B4</color>
+    <color name="greencare_icon_background">#203C1A</color>
+</resources>
