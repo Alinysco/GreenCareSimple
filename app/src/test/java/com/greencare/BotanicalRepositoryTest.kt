@@ -89,9 +89,29 @@ class BotanicalRepositoryTest {
         }
 
         val result = createRepo(perenual = "", plantNet = "pn-key").identifyPlantFromPhoto(tempFile, "Fleur")
+        val request = mockServer.takeRequest()
+        assertTrue(request.body.readUtf8().contains("Content-Type: image/jpeg"))
         assertEquals("Pl@ntNet", result.dataSource)
         assertEquals(1, result.candidates.size)
         assertEquals("Lavandula angustifolia", result.candidates.first().scientificName)
+    }
+
+    @Test
+    fun identifyPlantUsesPngMimeTypeForPngFiles() = runTest {
+        mockServer.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"results":[{"score":0.85,"species":{"scientificNameWithoutAuthor":"Aloe vera"}}]}"""
+            )
+        )
+        val tempPng = File.createTempFile("sample_aloe", ".png").apply {
+            writeBytes(byteArrayOf(1, 2, 3, 4))
+            deleteOnExit()
+        }
+
+        val result = createRepo(perenual = "", plantNet = "pn-key").identifyPlantFromPhoto(tempPng, "Feuille")
+        val request = mockServer.takeRequest()
+        assertTrue(request.body.readUtf8().contains("Content-Type: image/png"))
+        assertEquals("Pl@ntNet", result.dataSource)
     }
 
     @Test

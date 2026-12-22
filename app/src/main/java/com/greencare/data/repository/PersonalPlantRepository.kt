@@ -56,6 +56,22 @@ object CareScheduleLogic {
     fun formatTime(timestamp: Long): String =
         SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(timestamp))
 
+    /** Convertit le minuit UTC renvoyé par DatePicker Material3 en date locale à 12:00. */
+    fun fromUtcDatePicker(utcMillis: Long): Long {
+        val utc = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+            timeInMillis = utcMillis
+        }
+        return Calendar.getInstance().apply {
+            set(Calendar.YEAR, utc.get(Calendar.YEAR))
+            set(Calendar.MONTH, utc.get(Calendar.MONTH))
+            set(Calendar.DAY_OF_MONTH, utc.get(Calendar.DAY_OF_MONTH))
+            set(Calendar.HOUR_OF_DAY, 12)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
+
     /** Associe une date (en millisecondes) et une heure au format "HH:mm". */
     fun combineDateAndTime(dayMillis: Long, timeText: String): Long? {
         if (!Regex("([01][0-9]|2[0-3]):[0-5][0-9]").matches(timeText.trim())) return null
@@ -112,19 +128,29 @@ class PersonalPlantRepository(
 
     // --- Calendrier d'entretien & rappels ---
     suspend fun saveSchedule(schedule: CareScheduleEntity, plantName: String): Long {
-        val savedId = if (schedule.id == 0L) {
-            careScheduleDao.insertSchedule(schedule)
+        val target = if (schedule.id == 0L) {
+            schedule
         } else {
-            careScheduleDao.updateSchedule(schedule)
-            schedule.id
+            val existing = careScheduleDao.getScheduleById(schedule.id)
+            if (existing != null) {
+                schedule.copy(isCompleted = existing.isCompleted, completedAt = existing.completedAt)
+            } else {
+                schedule
+            }
+        }
+        val savedId = if (target.id == 0L) {
+            careScheduleDao.insertSchedule(target)
+        } else {
+            careScheduleDao.updateSchedule(target)
+            target.id
         }
         ReminderScheduler.schedule(
             context = context,
             scheduleId = savedId,
             plantName = plantName,
-            taskTitle = schedule.title,
-            scheduledDate = schedule.scheduledDate,
-            enabled = schedule.reminderEnabled && !schedule.isCompleted
+            taskTitle = target.title,
+            scheduledDate = target.scheduledDate,
+            enabled = target.reminderEnabled && !target.isCompleted
         )
         return savedId
     }

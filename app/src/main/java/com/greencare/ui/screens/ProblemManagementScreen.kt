@@ -97,6 +97,7 @@ fun ProblemManagementScreen(
     var problemCategory by remember { mutableStateOf(commonProblems.first().second) }
     var symptoms by remember { mutableStateOf("") }
     var advice by remember { mutableStateOf("") }
+    var adviceEdited by remember { mutableStateOf(false) }
     var actionDone by remember { mutableStateOf("") }
     var problemToUpdate by remember { mutableStateOf<PlantProblemWithPlant?>(null) }
 
@@ -105,13 +106,15 @@ fun ProblemManagementScreen(
     fun notify(msg: String) { scope.launch { snackbar.showSnackbar(msg) } }
 
     // Calcule automatiquement un conseil adapté à la catégorie et aux symptômes
-    LaunchedEffect(problemCategory, problemLabel, symptoms, selectedPlant?.species) {
-        val suggestion = problemViewModel.analyzeSymptoms(
-            category = problemCategory,
-            symptoms = "$problemLabel $symptoms",
-            speciesHint = selectedPlant?.species.orEmpty()
-        )
-        advice = suggestion.adviceBullets.firstOrNull() ?: "Vérifier l'humidité du terreau."
+    LaunchedEffect(problemCategory, problemLabel, symptoms, selectedPlant?.species, adviceEdited) {
+        if (!adviceEdited) {
+            val suggestion = problemViewModel.analyzeSymptoms(
+                category = problemCategory,
+                symptoms = "$problemLabel $symptoms",
+                speciesHint = selectedPlant?.species.orEmpty()
+            )
+            advice = suggestion.adviceBullets.firstOrNull() ?: "Vérifier l'humidité du terreau."
+        }
     }
 
     val filtered = if (selectedPlantId <= 0L) problems else problems.filter { it.plantId == selectedPlantId }
@@ -163,6 +166,7 @@ fun ProblemManagementScreen(
                                     onClick = {
                                         problemLabel = label
                                         problemCategory = category
+                                        adviceEdited = false
                                         showDropdown = false
                                     }
                                 )
@@ -182,7 +186,16 @@ fun ProblemManagementScreen(
                     )
                 }
                 item {
-                    GreenCareLabeledInput("Conseil indicatif", advice, { advice = it }, singleLine = false, minLines = 2)
+                    GreenCareLabeledInput(
+                        label = "Conseil indicatif",
+                        value = advice,
+                        onValueChange = {
+                            advice = it
+                            adviceEdited = true
+                        },
+                        singleLine = false,
+                        minLines = 2
+                    )
                 }
                 item {
                     GreenCareLabeledInput(
@@ -214,6 +227,7 @@ fun ProblemManagementScreen(
                                 if (ok) {
                                     symptoms = ""
                                     actionDone = ""
+                                    adviceEdited = false
                                     notify("Problème enregistré pour ${plant.name}.")
                                 } else {
                                     notify("Erreur lors de l'enregistrement.")

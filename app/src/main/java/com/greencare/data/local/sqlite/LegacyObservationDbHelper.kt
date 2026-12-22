@@ -55,6 +55,10 @@ class LegacyObservationDbHelper(context: Context) : SQLiteOpenHelper(
         onCreate(db)
     }
 
+    override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        onUpgrade(db, oldVersion, newVersion)
+    }
+
     fun insertLegacyObservation(
         legacyPlantName: String,
         speciesHint: String,

@@ -45,6 +45,7 @@ abstract class GreenCareDatabase : RoomDatabase() {
                     "greencare_room.db"
                 )
                     .fallbackToDestructiveMigration(true)
+                    .fallbackToDestructiveMigrationOnDowngrade(true)
                     .build()
                 INSTANCE = instance
                 instance

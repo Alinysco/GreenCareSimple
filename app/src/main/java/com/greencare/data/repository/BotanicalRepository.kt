@@ -159,7 +159,8 @@ class BotanicalRepository(
             }
 
             try {
-                val imageBody = photoFile.asRequestBody("image/jpeg".toMediaType())
+                val mimeType = if (photoFile.extension.equals("png", ignoreCase = true)) "image/png" else "image/jpeg"
+                val imageBody = photoFile.asRequestBody(mimeType.toMediaType())
                 val imagePart = MultipartBody.Part.createFormData("images", photoFile.name, imageBody)
                 val organPart = mapOrganToApiCode(organ).toRequestBody("text/plain".toMediaType())
 

@@ -88,9 +88,11 @@ class PhotoTransferService : Service() {
     private fun updateStage(progress: Int, message: String) {
         PhotoTransferProgressBus.onProgress(progress, message)
         if (!NotificationHelper.hasNotificationPermission(this)) return
-        runCatching {
+        try {
             NotificationManagerCompat.from(this)
                 .notify(FOREGROUND_NOTIFICATION_ID, buildProgressNotification(progress, message))
+        } catch (_: SecurityException) {
+            // Permission notifications retirée pendant le transfert
         }
     }
 
@@ -116,8 +118,10 @@ class PhotoTransferService : Service() {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(createLaunchPendingIntent())
             .build()
-        runCatching {
+        try {
             NotificationManagerCompat.from(this).notify(COMPLETION_NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // Permission notifications retirée pendant le transfert
         }
     }
 

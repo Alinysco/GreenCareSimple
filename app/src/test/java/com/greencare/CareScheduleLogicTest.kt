@@ -39,4 +39,21 @@ class CareScheduleLogicTest {
         assertNull(CareScheduleLogic.combineDateAndTime(base, "12:60"))
         assertNull(CareScheduleLogic.combineDateAndTime(base, "9:5"))
     }
+
+    @Test
+    fun convertsUtcDatePickerToSameLocalDayAtNoon() {
+        val utcMidnight = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(2026, java.util.Calendar.DECEMBER, 15, 0, 0, 0)
+        }.timeInMillis
+
+        val localNoon = CareScheduleLogic.fromUtcDatePicker(utcMidnight)
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = localNoon }
+
+        assertEquals(2026, cal.get(java.util.Calendar.YEAR))
+        assertEquals(java.util.Calendar.DECEMBER, cal.get(java.util.Calendar.MONTH))
+        assertEquals(15, cal.get(java.util.Calendar.DAY_OF_MONTH))
+        assertEquals(12, cal.get(java.util.Calendar.HOUR_OF_DAY))
+        assertEquals(0, cal.get(java.util.Calendar.MINUTE))
+    }
 }

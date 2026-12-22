@@ -112,7 +112,8 @@ fun ObservationHistoryScreen(
         observationViewModel.observeGalleryPhotos(selectedPlantId)
     }.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    var showCompareMode by remember { mutableStateOf(false) }
+    val comparisonRequest by observationViewModel.selectedTabIndex.collectAsStateWithLifecycle()
+    var showCompareMode by remember { mutableStateOf(comparisonRequest == 1) }
     var showAddDialog by remember { mutableStateOf(false) }
     var showArchivesDialog by remember { mutableStateOf(false) }
     var showCsvDialog by remember { mutableStateOf(false) }
@@ -123,10 +124,25 @@ fun ObservationHistoryScreen(
     val scope = rememberCoroutineScope()
     fun notify(msg: String) { scope.launch { snackbar.showSnackbar(msg) } }
 
-    LaunchedEffect(galleryPhotos) {
+    // Ouvre la vue Comparaison sans écraser la paire sélectionnée dans PlantGalleryFragment
+    LaunchedEffect(comparisonRequest) {
+        if (comparisonRequest == 1) {
+            showCompareMode = true
+            observationViewModel.selectTab(0)
+        }
+    }
+
+    LaunchedEffect(selectedPlantId, galleryPhotos) {
         val sorted = galleryPhotos.sortedBy { it.dateMillis }
-        if (sorted.size >= 2) observationViewModel.setComparisonPair(sorted.first(), sorted.last())
-        else observationViewModel.setComparisonPair(null, null)
+        val currentA = comparison.first
+        val currentB = comparison.second
+        val validPair = currentA != null && currentB != null &&
+            galleryPhotos.any { it.key == currentA.key } &&
+            galleryPhotos.any { it.key == currentB.key }
+        if (comparisonRequest == 0 && !validPair) {
+            if (sorted.size >= 2) observationViewModel.setComparisonPair(sorted.first(), sorted.last())
+            else observationViewModel.setComparisonPair(null, null)
+        }
     }
 
     if (showCompareMode) {

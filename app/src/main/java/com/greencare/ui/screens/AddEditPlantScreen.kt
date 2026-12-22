@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.greencare.data.local.room.entity.PlantEntity
 import com.greencare.data.remote.catalog.LocalBotanicalCatalog
+import com.greencare.data.repository.CareScheduleLogic
 import com.greencare.ui.components.DateFormatters
 import com.greencare.ui.components.GreenCareLabeledInput
 import com.greencare.ui.components.GreenCarePrimaryButton
@@ -340,7 +341,7 @@ fun AddEditPlantScreen(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    state.selectedDateMillis?.let { acquisitionDate = it }
+                    state.selectedDateMillis?.let { acquisitionDate = CareScheduleLogic.fromUtcDatePicker(it) }
                     showDatePicker = false
                 }) { Text("Valider") }
             },

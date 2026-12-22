@@ -514,7 +514,7 @@ private fun ScheduleEditorDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    state.selectedDateMillis?.let { scheduledDate = it }
+                    state.selectedDateMillis?.let { scheduledDate = CareScheduleLogic.fromUtcDatePicker(it) }
                     showDatePicker = false
                 }) { Text("Valider") }
             },

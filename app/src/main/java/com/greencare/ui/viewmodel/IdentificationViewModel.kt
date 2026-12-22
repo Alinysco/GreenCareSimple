@@ -28,7 +28,10 @@ class IdentificationViewModel(
     }
 
     fun setOrgan(organ: String) {
-        _selectedOrgan.value = organ
+        if (_selectedOrgan.value != organ) {
+            _selectedOrgan.value = organ
+            PhotoTransferProgressBus.reset()
+        }
     }
 
     fun startPhotoTransferAndIdentify() {
